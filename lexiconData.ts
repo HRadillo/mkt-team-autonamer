@@ -211,6 +211,7 @@ export const CONCEPT_CLUSTER: LexiconItem[] = [
   { code: 'FRML', title: 'Formula' },
   { code: 'HAIR', title: 'Hair' },
   { code: 'HLAG', title: 'Healthy-aging' },
+  { code: 'hlthy-aging', title: 'Healthy Aging' },
   { code: 'HRMN', title: 'Hormonal' },
   { code: 'INFL', title: 'Inflammation' },
   { code: 'INJ', title: 'Injection / Injectables' },
