@@ -196,6 +196,7 @@ export const CONCEPT_THEME_GUIDES: ConceptThemeGuide[] = [
 
 export const CONCEPT_CLUSTER: LexiconItem[] = [
   { code: 'ADLT', title: 'Adult' },
+  { code: 'BODY', title: 'Body' },
   { code: 'COGN', title: 'Cognition' },
   { code: 'COMP', title: 'Comparison' },
   { code: 'CONG', title: 'Congestion' },
@@ -203,6 +204,7 @@ export const CONCEPT_CLUSTER: LexiconItem[] = [
   { code: 'CVRG', title: 'Coverage' },
   { code: 'CYST', title: 'Cystic' },
   { code: 'DGST', title: 'Digestion' },
+  { code: 'DTX', title: 'Detox' },
   { code: 'EFCY', title: 'Efficacy' },
   { code: 'EMTN', title: 'Emotion' },
   { code: 'ENRG', title: 'Energy' },
