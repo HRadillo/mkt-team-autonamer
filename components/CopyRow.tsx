@@ -32,7 +32,7 @@ export const CopyRow: React.FC<CopyRowProps> = ({ label, value, isPrimary = fals
   return (
     <div className="flex flex-col gap-2 mb-6">
       <div className="flex items-center justify-between">
-        <span className={`text-xs uppercase tracking-wider font-bold ${isPrimary ? 'text-[#ffff99]' : 'text-zinc-500'}`}>
+        <span className={`text-xs uppercase tracking-wider font-bold ${isPrimary ? 'text-[rgb(var(--pod-accent))]' : 'text-zinc-500'}`}>
           {label}
         </span>
         <span role="status" className={`text-[10px] font-medium ${copied ? 'text-green-400' : 'text-red-400'}`}>
@@ -44,7 +44,7 @@ export const CopyRow: React.FC<CopyRowProps> = ({ label, value, isPrimary = fals
         <div className={`
           w-full min-h-[50px] bg-zinc-900/50 rounded-lg border border-zinc-800 
           p-3 pr-24 text-sm font-mono break-all leading-relaxed transition-all duration-300
-          group-hover:border-zinc-600 group-hover:shadow-[0_0_15px_rgba(255,255,153,0.1)]
+          group-hover:border-zinc-600 group-hover:shadow-[0_0_15px_rgb(var(--pod-accent)/0.1)]
           ${!value ? 'text-zinc-600 italic' : 'text-zinc-200'}
         `}>
           {value || 'Waiting for input...'}
@@ -63,7 +63,7 @@ export const CopyRow: React.FC<CopyRowProps> = ({ label, value, isPrimary = fals
             disabled={!value}
             className={`
               p-2 rounded-md transition-all duration-200 flex items-center justify-center
-              ${!value ? 'opacity-30 cursor-not-allowed' : 'opacity-100 hover:bg-[#ffff99] hover:text-black text-[#ffff99] hover:shadow-[0_0_15px_rgba(255,255,153,0.6)]'}
+              ${!value ? 'opacity-30 cursor-not-allowed' : 'opacity-100 hover:bg-[rgb(var(--pod-accent))] hover:text-black text-[rgb(var(--pod-accent))] hover:shadow-[0_0_15px_rgb(var(--pod-accent)/0.6)]'}
               ${copied ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' : ''}
             `}
           >

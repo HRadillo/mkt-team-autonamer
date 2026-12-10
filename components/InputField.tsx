@@ -8,8 +8,8 @@ const BASE_INPUT_STYLE = `
   border border-zinc-800 outline-none 
   transition-all duration-300 ease-out
   placeholder:text-zinc-700
-  focus:border-[#ffff99] focus:shadow-[0_0_20px_rgba(255,255,153,0.6)]
-  hover:border-zinc-600 hover:shadow-[0_0_15px_rgba(255,255,153,0.5)]
+  focus:border-[rgb(var(--pod-accent))] focus:shadow-[0_0_20px_rgb(var(--pod-accent)/0.6)]
+  hover:border-zinc-600 hover:shadow-[0_0_15px_rgb(var(--pod-accent)/0.5)]
 `;
 
 const DROPDOWN_GAP = 8;
@@ -284,7 +284,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({
         <DropdownPortal isOpen={isOpen} anchorRef={containerRef}>
           <div
             ref={dropdownRef}
-            className="rounded-md border border-zinc-800 bg-zinc-950 shadow-[0_20px_60px_rgba(0,0,0,0.75)] overflow-hidden ring-1 ring-[#ffff99]/10 backdrop-blur-xl"
+            className="rounded-md border border-zinc-800 bg-zinc-950 shadow-[0_20px_60px_rgba(0,0,0,0.75)] overflow-hidden ring-1 ring-[rgb(var(--pod-accent)/0.1)] backdrop-blur-xl"
           >
             <div className="max-h-60 overflow-y-auto">
               {/* Optional "Select..." row */}
@@ -396,9 +396,9 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
             w-full bg-zinc-900 text-white text-sm rounded-md px-3 py-2.5
             border cursor-pointer transition-all duration-300 ease-out min-h-[42px]
             flex flex-wrap items-center gap-2
-            hover:shadow-[0_0_15px_rgba(255,255,153,0.5)]
+            hover:shadow-[0_0_15px_rgb(var(--pod-accent)/0.5)]
             ${isOpen 
-              ? 'border-[#ffff99] shadow-[0_0_20px_rgba(255,255,153,0.6)]' 
+              ? 'border-[rgb(var(--pod-accent))] shadow-[0_0_20px_rgb(var(--pod-accent)/0.6)]'
               : 'border-zinc-800 hover:border-zinc-600'}
           `}
         >
@@ -406,7 +406,7 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
             <span className="text-zinc-500 italic">{placeholder || 'Select tags...'}</span>
           )}
           {selectedValues.map(val => (
-            <span key={val} className="bg-[#ffff99] text-black text-[11px] font-bold px-1.5 py-0.5 rounded-sm flex items-center gap-1 shadow-sm leading-tight">
+            <span key={val} className="bg-[rgb(var(--pod-accent))] text-black text-[11px] font-bold px-1.5 py-0.5 rounded-sm flex items-center gap-1 shadow-sm leading-tight">
               {val}
               <button onClick={(e) => removeValue(e, val)} className="hover:text-red-600 focus:outline-none flex items-center justify-center rounded-full hover:bg-black/10 transition-colors">
                 <X size={10} />
@@ -423,7 +423,7 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
         <DropdownPortal isOpen={isOpen} anchorRef={containerRef}>
           <div
             ref={dropdownRef}
-            className="bg-zinc-950 border border-zinc-700 rounded-md shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden ring-1 ring-[#ffff99]/10 backdrop-blur-xl"
+            className="bg-zinc-950 border border-zinc-700 rounded-md shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden ring-1 ring-[rgb(var(--pod-accent)/0.1)] backdrop-blur-xl"
           >
             <div className="p-2 border-b border-zinc-800 bg-zinc-950/90">
               <input
@@ -445,11 +445,11 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
                     onClick={() => toggleOption(opt)}
                     className={`
                       w-full px-3 py-2 text-sm cursor-pointer flex items-center justify-between transition-colors
-                      ${isSelected ? 'bg-zinc-900 text-[#ffff99]' : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'}
+                      ${isSelected ? 'bg-zinc-900 text-[rgb(var(--pod-accent))]' : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'}
                     `}
                   >
                     <span className="font-medium">{opt}</span>
-                    {isSelected && <Check size={14} className="text-[#ffff99]" />}
+                    {isSelected && <Check size={14} className="text-[rgb(var(--pod-accent))]" />}
                   </button>
                 )
               })}
@@ -472,9 +472,9 @@ export const CheckboxField: React.FC<{ label: string; checked: boolean; onChange
         onClick={() => onChange(!checked)}
         className={`
           w-6 h-6 rounded border flex items-center justify-center transition-all duration-300
-          group-hover:shadow-[0_0_10px_rgba(255,255,153,0.5)]
+          group-hover:shadow-[0_0_10px_rgb(var(--pod-accent)/0.5)]
           ${checked 
-            ? 'bg-[#ffff99] border-[#ffff99] shadow-[0_0_15px_rgba(255,255,153,0.5)]' 
+            ? 'bg-[rgb(var(--pod-accent))] border-[rgb(var(--pod-accent))] shadow-[0_0_15px_rgb(var(--pod-accent)/0.5)]'
             : 'bg-zinc-900 border-zinc-700 hover:border-zinc-500'}
         `}
       >

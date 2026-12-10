@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { 
   Clapperboard, Image, Megaphone, BookOpen, X, Sparkles, 
   FolderOpen, FileText, Layers, ChevronRight, Info, Save, Trash2, Copy
@@ -134,6 +134,10 @@ const SAVED_NAMES_KEY = 'mkt_autonamer_saved_v1';
 
 function App() {
   const [pod, setPod] = useState<Pod>('skin-health');
+  useLayoutEffect(() => {
+    // Dropdowns render in a portal under document.body.
+    document.documentElement.dataset.pod = pod;
+  }, [pod]);
   const isMen = pod === 'men';
   const [skinMode, setSkinMode] = useState<AppMode>('video');
   const [skinLevel, setSkinLevel] = useState<WorkLevel>('ad-set');
@@ -361,12 +365,12 @@ function App() {
       <aside className="w-full lg:w-72 border-r border-zinc-900 bg-zinc-950 flex flex-col lg:h-screen lg:fixed left-0 top-0 z-20 shadow-2xl shadow-black">
         <div className="p-8 border-b border-zinc-900">
           <div className="flex items-center gap-4">
-             <div className="w-12 h-12 bg-[#ffff99] rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(255,255,153,0.25)] shrink-0">
+             <div className="w-12 h-12 bg-[rgb(var(--pod-accent))] rounded-xl flex items-center justify-center shadow-[0_0_20px_rgb(var(--pod-accent)/0.25)] shrink-0">
                <Megaphone className="text-black w-6 h-6" strokeWidth={2.5} />
              </div>
              <div className="flex flex-col leading-none">
                <h1 className="font-bold text-2xl text-white tracking-tight mb-1.5">Autonamer</h1>
-               <p className="text-[#ffff99] text-[10px] font-bold uppercase tracking-[0.25em]">MKT Team V1.26</p>
+               <p className="text-[rgb(var(--pod-accent))] text-[10px] font-bold uppercase tracking-[0.25em]">MKT Team V1.26</p>
              </div>
           </div>
         </div>
@@ -378,11 +382,11 @@ function App() {
             onClick={() => setWorkLevel('ad-set')}
             className={`w-full group flex items-start gap-4 px-4 py-5 rounded-xl transition-all duration-300 border-l-[3px]
               ${workLevel === 'ad-set' 
-                ? 'bg-[#ffff99]/5 text-[#ffff99] border-[#ffff99] shadow-[0_0_30px_rgba(255,255,153,0.05)]' 
+                ? 'bg-[rgb(var(--pod-accent)/0.05)] text-[rgb(var(--pod-accent))] border-[rgb(var(--pod-accent))] shadow-[0_0_30px_rgb(var(--pod-accent)/0.05)]'
                 : 'border-transparent text-zinc-500 hover:bg-zinc-900 hover:text-zinc-300'}
             `}
           >
-            <FolderOpen size={20} className={workLevel === 'ad-set' ? 'text-[#ffff99]' : 'text-zinc-600 group-hover:text-zinc-400'} />
+            <FolderOpen size={20} className={workLevel === 'ad-set' ? 'text-[rgb(var(--pod-accent))]' : 'text-zinc-600 group-hover:text-zinc-400'} />
             <div className="text-left">
               <span className={`block font-bold text-sm mb-1 ${workLevel === 'ad-set' ? 'text-white' : 'text-zinc-400 group-hover:text-white'}`}>Ad Set Level</span>
               <span className="text-[11px] opacity-60 font-medium leading-tight block">Campaign & Testing Variables</span>
@@ -393,11 +397,11 @@ function App() {
             onClick={() => setWorkLevel('ad-level')}
             className={`w-full group flex items-start gap-4 px-4 py-5 rounded-xl transition-all duration-300 border-l-[3px]
               ${workLevel === 'ad-level' 
-                ? 'bg-[#ffff99]/5 text-[#ffff99] border-[#ffff99] shadow-[0_0_30px_rgba(255,255,153,0.05)]' 
+                ? 'bg-[rgb(var(--pod-accent)/0.05)] text-[rgb(var(--pod-accent))] border-[rgb(var(--pod-accent))] shadow-[0_0_30px_rgb(var(--pod-accent)/0.05)]'
                 : 'border-transparent text-zinc-500 hover:bg-zinc-900 hover:text-zinc-300'}
             `}
           >
-            <FileText size={20} className={workLevel === 'ad-level' ? 'text-[#ffff99]' : 'text-zinc-600 group-hover:text-zinc-400'} />
+            <FileText size={20} className={workLevel === 'ad-level' ? 'text-[rgb(var(--pod-accent))]' : 'text-zinc-600 group-hover:text-zinc-400'} />
             <div className="text-left">
               <span className={`block font-bold text-sm mb-1 ${workLevel === 'ad-level' ? 'text-white' : 'text-zinc-400 group-hover:text-white'}`}>Ad Level</span>
               <span className="text-[11px] opacity-60 font-medium leading-tight block">Creative Execution Details</span>
@@ -408,7 +412,7 @@ function App() {
         <div className="p-3 lg:p-6 border-t border-zinc-900 flex gap-2 lg:block lg:space-y-3 bg-zinc-950/50">
            <button 
              onClick={() => setIsLexiconOpen(true)}
-             className="w-full flex items-center justify-center gap-2 text-zinc-500 hover:text-[#ffff99] text-xs font-bold uppercase tracking-wider transition-colors p-3 rounded-lg hover:bg-zinc-900 border border-transparent hover:border-zinc-800"
+             className="w-full flex items-center justify-center gap-2 text-zinc-500 hover:text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-wider transition-colors p-3 rounded-lg hover:bg-zinc-900 border border-transparent hover:border-zinc-800"
            >
              <Info size={14} />
              Lexicon
@@ -431,8 +435,8 @@ function App() {
         <div role="group" aria-label="Pod" className="flex flex-wrap gap-2 border-b border-zinc-900 bg-black/80 px-4 lg:px-8 py-3 z-10 shrink-0">
           {PODS.map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={pod === id} onClick={() => setPod(id)}
-              className={`rounded-md border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-[#ffff99] ${
-                pod === id ? 'border-[#ffff99]/40 bg-[#ffff99]/10 text-[#ffff99]' : 'border-zinc-800 text-zinc-400 hover:text-white'
+              className={`rounded-md border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-[rgb(var(--pod-accent))] ${
+                pod === id ? 'border-[rgb(var(--pod-accent)/0.4)] bg-[rgb(var(--pod-accent)/0.1)] text-[rgb(var(--pod-accent))]' : 'border-zinc-800 text-zinc-400 hover:text-white'
               }`}>
               {label}
             </button>
@@ -446,7 +450,7 @@ function App() {
                 className={`
                   flex items-center gap-2.5 px-6 py-2 rounded-md text-xs font-bold tracking-widest transition-all duration-300 uppercase
                   ${mode === 'video' 
-                    ? 'bg-zinc-800 text-[#ffff99] shadow-lg shadow-black/50 ring-1 ring-[#ffff99]/20' 
+                    ? 'bg-zinc-800 text-[rgb(var(--pod-accent))] shadow-lg shadow-black/50 ring-1 ring-[rgb(var(--pod-accent)/0.2)]'
                     : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50'}
                 `}
               >
@@ -458,7 +462,7 @@ function App() {
                 className={`
                   flex items-center gap-2.5 px-6 py-2 rounded-md text-xs font-bold tracking-widest transition-all duration-300 uppercase
                   ${mode === 'static' 
-                    ? 'bg-zinc-800 text-[#ffff99] shadow-lg shadow-black/50 ring-1 ring-[#ffff99]/20' 
+                    ? 'bg-zinc-800 text-[rgb(var(--pod-accent))] shadow-lg shadow-black/50 ring-1 ring-[rgb(var(--pod-accent)/0.2)]'
                     : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50'}
                 `}
               >
@@ -468,7 +472,7 @@ function App() {
            </div>
            
            <div className="flex items-center gap-3 bg-zinc-900/40 px-4 py-2 rounded-full border border-zinc-800/50">
-             <span className={`w-2 h-2 rounded-full ${workLevel === 'ad-set' ? 'bg-[#ffff99] animate-pulse shadow-[0_0_10px_#ffff99]' : 'bg-green-500 shadow-[0_0_10px_#22c55e]'}`}></span>
+             <span className={`w-2 h-2 rounded-full ${workLevel === 'ad-set' ? 'bg-[rgb(var(--pod-accent))] animate-pulse shadow-[0_0_10px_rgb(var(--pod-accent))]' : 'bg-green-500 shadow-[0_0_10px_#22c55e]'}`}></span>
              <span className="text-[10px] text-zinc-400 font-mono uppercase tracking-widest">
                {workLevel === 'ad-set' ? 'Parent Configuration' : 'Child Asset Details'}
              </span>
@@ -498,7 +502,7 @@ function App() {
                <div className={`space-y-10 transition-all duration-500 ${workLevel === 'ad-level' ? 'opacity-60 grayscale-[0.5] hover:opacity-100 hover:grayscale-0' : 'opacity-100'}`}>
                   {/* Account / Header */}
                   <div className="bg-zinc-900/20 p-8 rounded-2xl border border-zinc-800 hover:border-zinc-700 transition-colors">
-                    <h3 className="text-[#ffff99] text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <h3 className="text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2">
                       <Layers size={14} /> Global Context
                     </h3>
                     <div className="grid grid-cols-2 gap-6 mb-6">
@@ -584,8 +588,8 @@ function App() {
                {/* --- AD LEVEL SPECIFIC FIELDS --- */}
                {/* Only visible when Work Level is 'ad-level' */}
                {workLevel === 'ad-level' && (
-                  <div className="pt-10 border-t-2 border-[#ffff99] animate-in slide-in-from-bottom-8 duration-700 relative">
-                     <div className="absolute -top-3.5 left-0 bg-black pr-4 text-[#ffff99] text-sm font-bold uppercase tracking-widest flex items-center gap-2 shadow-[0_0_30px_rgba(0,0,0,1)]">
+                  <div className="pt-10 border-t-2 border-[rgb(var(--pod-accent))] animate-in slide-in-from-bottom-8 duration-700 relative">
+                     <div className="absolute -top-3.5 left-0 bg-black pr-4 text-[rgb(var(--pod-accent))] text-sm font-bold uppercase tracking-widest flex items-center gap-2 shadow-[0_0_30px_rgba(0,0,0,1)]">
                         <FileText size={16} /> Creative Execution
                      </div>
 
@@ -674,7 +678,7 @@ function App() {
           {/* 4. RIGHT PANEL: OUTPUTS (Dynamic based on Work Level) */}
           <aside className="w-full lg:w-80 bg-zinc-950 border-l border-zinc-900 p-4 sm:p-8 flex flex-col shrink-0 shadow-2xl z-10">
              <div className="mb-10">
-               <h2 className="text-[#ffff99] text-xs font-bold uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
+               <h2 className="text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
                  <Sparkles size={14} /> Live Preview
                </h2>
                <p className="text-zinc-500 text-[11px] leading-relaxed">
@@ -685,8 +689,8 @@ function App() {
              <div className="flex-1 overflow-y-auto space-y-8 custom-scrollbar pr-2">
                {workLevel === 'ad-set' ? (
                  <div className="animate-in fade-in slide-in-from-right-8 duration-500">
-                   <div className="bg-[#ffff99]/10 border border-[#ffff99]/20 p-4 rounded-lg mb-8">
-                     <p className="text-[#ffff99] text-xs font-bold mb-1 uppercase tracking-wider">Active Mode</p>
+                   <div className="bg-[rgb(var(--pod-accent)/0.1)] border border-[rgb(var(--pod-accent)/0.2)] p-4 rounded-lg mb-8">
+                     <p className="text-[rgb(var(--pod-accent))] text-xs font-bold mb-1 uppercase tracking-wider">Active Mode</p>
                      <p className="text-zinc-400 text-xs">Generating Ad Set Level naming conventions.</p>
                    </div>
                    <CopyRow label="AD SET NAME" value={outputs.adSet} isPrimary={true} />
@@ -696,8 +700,8 @@ function App() {
                  </div>
                ) : (
                  <div className="animate-in fade-in slide-in-from-right-8 duration-500">
-                   <div className="bg-[#ffff99]/10 border border-[#ffff99]/20 p-4 rounded-lg mb-8">
-                     <p className="text-[#ffff99] text-xs font-bold mb-1 uppercase tracking-wider">Active Mode</p>
+                   <div className="bg-[rgb(var(--pod-accent)/0.1)] border border-[rgb(var(--pod-accent)/0.2)] p-4 rounded-lg mb-8">
+                     <p className="text-[rgb(var(--pod-accent))] text-xs font-bold mb-1 uppercase tracking-wider">Active Mode</p>
                      <p className="text-zinc-400 text-xs">Generating Creative Asset names.</p>
                    </div>
                    <CopyRow label="AD LEVEL NAME" value={outputs.adLevel} isPrimary={true} />
@@ -714,7 +718,7 @@ function App() {
                    <div className="flex items-center gap-2">
                      <button
                        onClick={saveCurrentOutput}
-                       className="flex items-center gap-2 px-3 py-2 rounded-md text-[10px] font-bold uppercase tracking-widest bg-zinc-900 border border-zinc-800 hover:border-[#ffff99]/40 hover:text-[#ffff99] transition-colors"
+                       className="flex items-center gap-2 px-3 py-2 rounded-md text-[10px] font-bold uppercase tracking-widest bg-zinc-900 border border-zinc-800 hover:border-[rgb(var(--pod-accent)/0.4)] hover:text-[rgb(var(--pod-accent))] transition-colors"
                        title="Save current output to your local library"
                      >
                        <Save size={14} /> Save
@@ -757,7 +761,7 @@ function App() {
                                  window.alert('Could not copy. Select the saved name and copy it manually.');
                                }
                              }}
-                             className="p-2 rounded-md border border-zinc-800 bg-black/20 hover:bg-[#ffff99] hover:text-black hover:border-[#ffff99] transition-all"
+                             className="p-2 rounded-md border border-zinc-800 bg-black/20 hover:bg-[rgb(var(--pod-accent))] hover:text-black hover:border-[rgb(var(--pod-accent))] transition-all"
                              title="Copy"
                            >
                              <Copy size={14} />
@@ -788,16 +792,16 @@ function App() {
       {/* Lexicon Modal */}
       {isLexiconOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-           <div className="bg-zinc-950 border border-zinc-800 w-full max-w-5xl rounded-2xl relative shadow-[0_0_100px_rgba(255,255,153,0.15)] flex flex-col max-h-[90vh] overflow-hidden">
+           <div className="bg-zinc-950 border border-zinc-800 w-full max-w-5xl rounded-2xl relative shadow-[0_0_100px_rgb(var(--pod-accent)/0.15)] flex flex-col max-h-[90vh] overflow-hidden">
               
               <div className="flex items-center justify-between p-6 border-b border-zinc-800 bg-zinc-900/80">
                 <div className="flex items-center gap-4">
-                  <div className="bg-[#ffff99] p-2 rounded-lg">
+                  <div className="bg-[rgb(var(--pod-accent))] p-2 rounded-lg">
                     <BookOpen className="text-black" size={20} />
                   </div>
                   <div>
                     <h3 className="text-white font-bold tracking-wide text-lg">MKT Lexicon</h3>
-                    <p className="text-xs text-[#ffff99] uppercase tracking-widest font-bold">Naming Conventions Reference</p>
+                    <p className="text-xs text-[rgb(var(--pod-accent))] uppercase tracking-widest font-bold">Naming Conventions Reference</p>
                   </div>
                 </div>
                 <button onClick={() => { setIsLexiconOpen(false); setLexiconQuery(''); setLexiconPage('lexicon'); }} className="text-zinc-500 hover:text-white transition-colors bg-black/40 p-2 rounded-full hover:bg-zinc-800">
@@ -824,7 +828,7 @@ function App() {
                           onClick={() => setLexiconPage('lexicon')}
                           className={`px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all ${
                             lexiconPage === 'lexicon'
-                              ? 'bg-[#ffff99] text-black shadow-[0_0_24px_rgba(255,255,153,0.18)]'
+                              ? 'bg-[rgb(var(--pod-accent))] text-black shadow-[0_0_24px_rgb(var(--pod-accent)/0.18)]'
                               : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                           }`}
                         >
@@ -835,7 +839,7 @@ function App() {
                           onClick={() => setLexiconPage('concept-themes')}
                           className={`px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all ${
                             lexiconPage === 'concept-themes'
-                              ? 'bg-[#ffff99] text-black shadow-[0_0_24px_rgba(255,255,153,0.18)]'
+                              ? 'bg-[rgb(var(--pod-accent))] text-black shadow-[0_0_24px_rgb(var(--pod-accent)/0.18)]'
                               : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                           }`}
                         >
@@ -850,7 +854,7 @@ function App() {
                         value={lexiconQuery}
                         onChange={(e) => setLexiconQuery(e.target.value)}
                         placeholder={lexiconPage === 'lexicon' ? 'Type to filter (code, title, description)...' : 'Filter themes, steps, dos and donts...'}
-                        className="flex-1 bg-zinc-900/70 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#ffff99]/30"
+                        className="flex-1 bg-zinc-900/70 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--pod-accent)/0.3)]"
                       />
                       {lexiconQueryNormalized && (
                         <button
@@ -978,7 +982,7 @@ function App() {
                               key={c.code}
                               className="p-3 border border-zinc-800 rounded-lg hover:border-zinc-600 transition-colors"
                             >
-                              <span className="text-[#ffff99] font-bold block mb-1 font-mono">{c.code}</span>
+                              <span className="text-[rgb(var(--pod-accent))] font-bold block mb-1 font-mono">{c.code}</span>
                               {c.title}
                             </div>
                           ))}
@@ -995,7 +999,7 @@ function App() {
                           >
                             <div className="flex items-start justify-between gap-4 mb-6">
                               <div>
-                                <div className="text-[#ffff99] font-mono text-3xl font-bold tracking-tight mb-2">{theme.code}</div>
+                                <div className="text-[rgb(var(--pod-accent))] font-mono text-3xl font-bold tracking-tight mb-2">{theme.code}</div>
                                 <h4 className="text-white text-2xl font-bold leading-tight">{theme.title}</h4>
                               </div>
                               <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-400 border border-zinc-800 rounded-full px-4 py-2">
@@ -1018,7 +1022,7 @@ function App() {
                                       key={`${theme.code}-${step.label}`}
                                       className="grid grid-cols-[88px,1fr] gap-4 rounded-2xl border border-zinc-800 bg-zinc-950/70 px-4 py-4"
                                     >
-                                      <div className="text-[#ffff99] text-xs font-bold uppercase tracking-[0.22em]">{step.label}</div>
+                                      <div className="text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-[0.22em]">{step.label}</div>
                                       <p className="text-zinc-300 text-sm leading-relaxed">{step.desc}</p>
                                     </div>
                                   ))}
@@ -1027,7 +1031,7 @@ function App() {
                             ) : null}
 
                             {theme.note ? (
-                              <div className="mb-6 rounded-2xl border border-[#ffff99]/20 bg-[#ffff99]/5 px-4 py-4 text-sm leading-relaxed text-zinc-300">
+                              <div className="mb-6 rounded-2xl border border-[rgb(var(--pod-accent)/0.2)] bg-[rgb(var(--pod-accent)/0.05)] px-4 py-4 text-sm leading-relaxed text-zinc-300">
                                 {theme.note}
                               </div>
                             ) : null}
@@ -1035,11 +1039,11 @@ function App() {
                             {(theme.dos.length > 0 || theme.donts.length > 0) ? (
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5">
-                                  <div className="text-[#ffff99] text-[11px] font-bold uppercase tracking-[0.22em] mb-3">Do</div>
+                                  <div className="text-[rgb(var(--pod-accent))] text-[11px] font-bold uppercase tracking-[0.22em] mb-3">Do</div>
                                   <ul className="space-y-2 text-sm text-zinc-300 leading-relaxed">
                                     {theme.dos.map((item) => (
                                       <li key={`${theme.code}-do-${item}`} className="flex items-start gap-2">
-                                        <ChevronRight size={14} className="mt-1 shrink-0 text-[#ffff99]" />
+                                        <ChevronRight size={14} className="mt-1 shrink-0 text-[rgb(var(--pod-accent))]" />
                                         <span>{item}</span>
                                       </li>
                                     ))}
