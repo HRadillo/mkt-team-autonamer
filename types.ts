@@ -1,6 +1,16 @@
 
 export type AppMode = 'video' | 'static';
 export type WorkLevel = 'ad-set' | 'ad-level';
+export type Pod = 'skin-health' | 'men';
+
+export interface SavedName {
+  id: string;
+  pod?: Pod;
+  mode: AppMode;
+  level: WorkLevel;
+  value: string;
+  createdAt: number;
+}
 
 export interface FormData {
   // --- Global / Ad Set Level Data ---
@@ -56,4 +66,11 @@ export interface FormData {
 export interface GeneratedOutputs {
   adSet: string;
   adLevel: string;
+}
+
+export interface MenFormData extends FormData {
+  painPoint: string;
+  execution: string;
+  adAssetId: string;
+  adProjectCode: string;
 }

@@ -1,5 +1,20 @@
 
-import { FormData, GeneratedOutputs } from './types';
+import { AppMode, FormData, GeneratedOutputs, MenFormData, SavedName } from './types';
+
+export function parseSavedNames(raw: string | null): SavedName[] {
+  try {
+    const entries: unknown = raw === null ? [] : JSON.parse(raw);
+    return Array.isArray(entries) ? entries.filter(entry =>
+      entry && typeof entry.id === 'string' && typeof entry.value === 'string'
+      && Number.isFinite(entry.createdAt)
+      && (entry.mode === 'video' || entry.mode === 'static')
+      && (entry.level === 'ad-set' || entry.level === 'ad-level')
+      && (entry.pod === undefined || entry.pod === 'skin-health' || entry.pod === 'men')
+    ) : [];
+  } catch {
+    return [];
+  }
+}
 
 // --- Excel-parity helpers ---
 // Excel uses TEXTJOIN(delim, TRUE, ...) which ignores empty cells.
@@ -60,6 +75,37 @@ const formatStaticConcept = (raw: unknown): string => {
   if (!normalized) return '';
   return `statS${normalized}`;
 };
+
+export function generateMenOutputs(data: MenFormData, mode: AppMode): GeneratedOutputs {
+  const video = mode === 'video';
+  const conceptCode = (value: string) => video ? value : formatStaticConcept(value);
+  const shared = (assetId: string) => [
+    data.account, data.productGeo, data.trial, data.conceptId, conceptCode(assetId),
+    data.painPoint, data.execution, data.shortConceptDesc,
+  ];
+  const prefix = (tag: string, value: string) => clean(value) ? `${tag}-${clean(value)}` : '';
+  const ncon = data.ncon ? 'NCON' : '';
+  const project = clean(data.projectCode);
+  const adSet = textJoinWith('_', [
+    ...shared(data.assetId), video ? data.seq : '', data.testVariable, video ? ncon : '',
+    data.ratio, data.productCode, project,
+  ], video ? cleanAdSetVideo : cleanAdSetStatic);
+  const adConcept = video ? data.assetId : clean(data.adAssetId) || data.assetId;
+  const adDetails = video
+    ? [
+        data.seq, data.intro, prefix('S', data.seqDesc),
+        prefix('T', textJoin('-', [data.hookTheme, data.hookDesc])),
+        prefix(clean(data.visualIdentifier) || 'V', textJoin('-', [data.visualTheme, data.visualObject])),
+        prefix('A', data.sound), ncon, data.age, data.ethnicity,
+      ]
+    : [data.title, data.intro, prefix('T', data.hookDesc), prefix('V', data.visualObject)];
+  const adLevel = substituteCommaSpaceToDash(textJoin('_', [
+    ...shared(adConcept), ...adDetails, data.ratio, data.productCode,
+    (clean(data.adProjectCode) || project) + clean(data.variant), data.adTextCode,
+    video ? '' : data.landingPage,
+  ]));
+  return { adSet, adLevel };
+}
 
 export const generateVideoOutputs = (data: FormData): GeneratedOutputs => {
   const nconStr = data.ncon ? 'NCON' : '';
