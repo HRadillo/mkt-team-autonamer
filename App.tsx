@@ -110,6 +110,7 @@ const INITIAL_STATIC_STATE: FormData = {
 
 const INITIAL_MEN_VIDEO: MenFormData = {
   ...INITIAL_VIDEO_STATE,
+  adSetIntro: '',
   productGeo: 'ASC-US',
   productCode: 'ASC',
   trial: 'BUY',

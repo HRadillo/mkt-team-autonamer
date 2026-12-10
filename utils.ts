@@ -87,7 +87,9 @@ export function generateMenOutputs(data: MenFormData, mode: AppMode): GeneratedO
   const ncon = data.ncon ? 'NCON' : '';
   const project = clean(data.projectCode);
   const adSet = textJoinWith('_', [
-    ...shared(data.assetId), video ? data.seq : '', data.testVariable, video ? ncon : '',
+    ...shared(data.assetId),
+    ...(video ? [data.seq, data.title, data.adSetIntro] : []),
+    data.testVariable, video ? ncon : '',
     data.ratio, data.productCode, project,
   ], video ? cleanAdSetVideo : cleanAdSetStatic);
   const adConcept = video ? data.assetId : clean(data.adAssetId) || data.assetId;
