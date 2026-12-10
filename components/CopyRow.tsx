@@ -8,14 +8,24 @@ interface CopyRowProps {
 }
 
 export const CopyRow: React.FC<CopyRowProps> = ({ label, value, isPrimary = false }) => {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'failed'>();
+  const copied = copyStatus === 'copied';
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!value) return;
-    navigator.clipboard.writeText(value);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('failed');
+    }
   };
+
+  React.useEffect(() => {
+    if (!copyStatus) return;
+    const timer = setTimeout(() => setCopyStatus(undefined), 2000);
+    return () => clearTimeout(timer);
+  }, [copyStatus]);
 
   const charCount = value ? value.length : 0;
 
@@ -25,7 +35,9 @@ export const CopyRow: React.FC<CopyRowProps> = ({ label, value, isPrimary = fals
         <span className={`text-xs uppercase tracking-wider font-bold ${isPrimary ? 'text-[#ffff99]' : 'text-zinc-500'}`}>
           {label}
         </span>
-        {copied && <span className="text-[10px] text-green-400 font-medium animate-pulse">COPIED TO CLIPBOARD</span>}
+        <span role="status" className={`text-[10px] font-medium ${copied ? 'text-green-400' : 'text-red-400'}`}>
+          {copied ? 'COPIED TO CLIPBOARD' : copyStatus === 'failed' ? 'COPY FAILED. COPY THE TEXT MANUALLY.' : ''}
+        </span>
       </div>
       
       <div className="relative group">
@@ -46,6 +58,7 @@ export const CopyRow: React.FC<CopyRowProps> = ({ label, value, isPrimary = fals
           )}
           
           <button
+            aria-label={`Copy ${label}`}
             onClick={handleCopy}
             disabled={!value}
             className={`

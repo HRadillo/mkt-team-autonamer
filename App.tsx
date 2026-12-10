@@ -1,14 +1,15 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Clapperboard, Image, Megaphone, BookOpen, X, Sparkles, 
   FolderOpen, FileText, Layers, ChevronRight, Info, Save, Trash2, Copy
 } from 'lucide-react';
-import { FormData, AppMode, WorkLevel, GeneratedOutputs } from './types';
-import { generateVideoOutputs, generateStaticOutputs } from './utils';
+import { FormData, AppMode, WorkLevel, MenFormData, Pod, SavedName } from './types';
+import { generateVideoOutputs, generateStaticOutputs, generateMenOutputs, parseSavedNames } from './utils';
 import { LexiconItem, INTRO_THEME, HOOK_THEME, AUDIO, VIDEO_CONCEPT_THEME, STATIC_CONCEPT_THEME, CONCEPT_CLUSTER, CONCEPT_THEME_GUIDES } from './lexiconData';
 import { InputField, CheckboxField, SelectField, MultiSelectField, DataListField } from './components/InputField';
 import { CopyRow } from './components/CopyRow';
+import { MenForm } from './components/MenForm';
 
 // --- CONSTANTS ---
 
@@ -107,14 +108,50 @@ const INITIAL_STATIC_STATE: FormData = {
   sound: '',
 };
 
+const INITIAL_MEN_VIDEO: MenFormData = {
+  ...INITIAL_VIDEO_STATE,
+  productGeo: 'ASC-US',
+  productCode: 'ASC',
+  trial: 'BUY',
+  visualIdentifier: 'V1',
+  painPoint: '',
+  execution: '',
+  adAssetId: '',
+  adProjectCode: '',
+};
+
+const INITIAL_MEN_DATA: Record<AppMode, MenFormData> = {
+  video: INITIAL_MEN_VIDEO,
+  static: { ...INITIAL_MEN_VIDEO, ratio: '4x5' },
+};
+
+const PODS = [
+  { id: 'skin-health', label: 'Skin and Health Pod' },
+  { id: 'men', label: 'Men Pod' },
+] as const;
+const SAVED_NAMES_KEY = 'mkt_autonamer_saved_v1';
+
 function App() {
-  const [mode, setMode] = useState<AppMode>('video');
-  const [workLevel, setWorkLevel] = useState<WorkLevel>('ad-set');
+  const [pod, setPod] = useState<Pod>('skin-health');
+  const isMen = pod === 'men';
+  const [skinMode, setSkinMode] = useState<AppMode>('video');
+  const [skinLevel, setSkinLevel] = useState<WorkLevel>('ad-set');
+  const [menMode, setMenMode] = useState<AppMode>('video');
+  const [menLevel, setMenLevel] = useState<WorkLevel>('ad-set');
+  const mode = isMen ? menMode : skinMode;
+  const workLevel = isMen ? menLevel : skinLevel;
+  const setMode = isMen ? setMenMode : setSkinMode;
+  const setWorkLevel = isMen ? setMenLevel : setSkinLevel;
   // Keep VIDEO and STATIC data isolated (no auto-transfer between modes).
   const [videoData, setVideoData] = useState<FormData>(INITIAL_VIDEO_STATE);
   const [staticData, setStaticData] = useState<FormData>(INITIAL_STATIC_STATE);
-  const formData = mode === 'video' ? videoData : staticData;
-  const [outputs, setOutputs] = useState<GeneratedOutputs>({ adSet: '', adLevel: '' });
+  const formData = skinMode === 'video' ? videoData : staticData;
+  const [menData, setMenData] = useState(INITIAL_MEN_DATA);
+  const menForm = menData[mode];
+  const outputs = useMemo(() => {
+    if (isMen) return generateMenOutputs(menForm, mode);
+    return mode === 'video' ? generateVideoOutputs(formData) : generateStaticOutputs(formData);
+  }, [isMen, mode, menForm, formData]);
   const [isLexiconOpen, setIsLexiconOpen] = useState(false);
   const [lexiconPage, setLexiconPage] = useState<'lexicon' | 'concept-themes'>('lexicon');
   const [lexiconQuery, setLexiconQuery] = useState('');
@@ -156,28 +193,26 @@ function App() {
 
 
   // Saved output library (local-only)
-  const [savedNames, setSavedNames] = useState<Array<{ id: string; mode: AppMode; level: WorkLevel; value: string; createdAt: number }>>([]);
-
-  // Generate outputs
-  useEffect(() => {
-    if (mode === 'video') {
-      setOutputs(generateVideoOutputs(formData));
-    } else {
-      setOutputs(generateStaticOutputs(formData));
+  const [savedNames, setSavedNames] = useState<SavedName[]>(() => {
+    try {
+      return parseSavedNames(localStorage.getItem(SAVED_NAMES_KEY));
+    } catch {
+      return [];
     }
-  }, [formData, mode]);
+  });
+  const lastPersistedNames = useRef(savedNames);
 
   // Handle Mode Switch Defaults for Ratio
   useEffect(() => {
-     if (mode === 'video' && !formData.ratio) updateField('ratio', '9x16');
-     if (mode === 'static' && !formData.ratio) updateField('ratio', 'PAC');
-  }, [mode]);
+     if (skinMode === 'video' && !formData.ratio) updateField('ratio', '9x16');
+     if (skinMode === 'static' && !formData.ratio) updateField('ratio', 'PAC');
+  }, [skinMode]);
 
   // --- STRICT AUTO-CLEAR LOGIC ---
   // When switching to Ad Level, if a field has a "MIX" value (which is only allowed in Ad Set),
   // we must clear it to ensure valid propagation logic.
   useEffect(() => {
-    if (workLevel === 'ad-level') {
+    if (skinLevel === 'ad-level') {
       const clears: Partial<FormData> = {};
       if (formData.graphic === 'MIX') clears.graphic = '';
       if (formData.age === 'AG-MIX') clears.age = '';
@@ -187,17 +222,21 @@ function App() {
         setCurrentData(prev => ({ ...prev, ...clears }));
       }
     }
-  }, [workLevel, mode, formData.graphic, formData.age, formData.ratio]);
+  }, [skinLevel, skinMode, formData.graphic, formData.age, formData.ratio]);
 
 
   const setCurrentData = (updater: (prev: FormData) => FormData) => {
-    if (mode === 'video') setVideoData(updater);
+    if (skinMode === 'video') setVideoData(updater);
     else setStaticData(updater);
   };
 
 
   const updateField = (field: keyof FormData, value: string | boolean) => {
     setCurrentData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const updateMenField = <K extends keyof MenFormData,>(field: K, value: MenFormData[K]) => {
+    setMenData(prev => ({ ...prev, [mode]: { ...prev[mode], [field]: value } }));
   };
 
   // Static Concept # input should be numeric only (digits + optional dot).
@@ -227,27 +266,21 @@ function App() {
 
   const clearForm = () => {
     if (window.confirm("Clear all data?")) {
-        if (mode === 'video') setVideoData(INITIAL_VIDEO_STATE);
+        if (isMen) setMenData(prev => ({ ...prev, [mode]: INITIAL_MEN_DATA[mode] }));
+        else if (mode === 'video') setVideoData(INITIAL_VIDEO_STATE);
         else setStaticData(INITIAL_STATIC_STATE);
     }
   }
 
   // --- Saved name library (localStorage) ---
   useEffect(() => {
+    if (lastPersistedNames.current === savedNames) return;
     try {
-      const raw = localStorage.getItem('mkt_autonamer_saved_v1');
-      if (raw) setSavedNames(JSON.parse(raw));
+      localStorage.setItem(SAVED_NAMES_KEY, JSON.stringify(savedNames));
     } catch {
-      // ignore
+      window.alert('Saved names could not be stored. They are available until you close or reload this page.');
     }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('mkt_autonamer_saved_v1', JSON.stringify(savedNames));
-    } catch {
-      // ignore
-    }
+    lastPersistedNames.current = savedNames;
   }, [savedNames]);
 
   const saveCurrentOutput = () => {
@@ -256,22 +289,27 @@ function App() {
 
     const entry = {
       id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      pod,
       mode,
       level: workLevel,
       value,
       createdAt: Date.now(),
     };
-    setSavedNames(prev => [entry, ...prev].slice(0, 200));
+    setSavedNames(prev => {
+      let retained = 1;
+      return [entry, ...prev.filter(item => (item.pod ?? 'skin-health') !== pod || retained++ < 200)];
+    });
 
     // Convenience: auto-increment Variant when saving Ad Level names.
     if (workLevel === 'ad-level') {
-      const current = (formData.variant || '').trim();
+      const current = (isMen ? menForm.variant : formData.variant).trim();
+      const setVariant = (value: string) => isMen ? updateMenField('variant', value) : updateField('variant', value);
       if (!current) {
-        updateField('variant', 'a');
+        setVariant('a');
       } else {
         const idx = VARIANT_OPTIONS.indexOf(current);
         if (idx >= 0 && idx < VARIANT_OPTIONS.length - 1) {
-          updateField('variant', VARIANT_OPTIONS[idx + 1]);
+          setVariant(VARIANT_OPTIONS[idx + 1]);
         }
       }
     }
@@ -279,15 +317,15 @@ function App() {
 
   const deleteSaved = (id: string) => setSavedNames(prev => prev.filter(x => x.id !== id));
   const clearSaved = () => {
-    const pageLabel = `${mode.toUpperCase()} • ${workLevel === 'ad-set' ? 'Ad Set' : 'Ad'} Level`;
+    const pageLabel = `${isMen ? 'Men Pod • ' : ''}${mode.toUpperCase()} • ${workLevel === 'ad-set' ? 'Ad Set' : 'Ad'} Level`;
     if (window.confirm(`Clear saved names for ${pageLabel}?`)) {
-      setSavedNames(prev => prev.filter(x => !(x.mode === mode && x.level === workLevel)));
+      setSavedNames(prev => prev.filter(x => !((x.pod ?? 'skin-health') === pod && x.mode === mode && x.level === workLevel)));
     }
   };
 
   const visibleSaved = useMemo(() => {
-    return savedNames.filter(x => x.mode === mode && x.level === workLevel);
-  }, [savedNames, mode, workLevel]);
+    return savedNames.filter(x => (x.pod ?? 'skin-health') === pod && x.mode === mode && x.level === workLevel);
+  }, [savedNames, pod, mode, workLevel]);
 
 
   // --- HELPER: CONTEXT AWARE OPTIONS ---
@@ -316,10 +354,10 @@ function App() {
   const currentThemeOptions = mode === 'video' ? VIDEO_THEME_OPTIONS : STATIC_THEME_OPTIONS;
 
   return (
-    <div className="min-h-screen bg-black text-white flex font-sans overflow-hidden">
+    <div className="min-h-screen bg-black text-white flex flex-col lg:flex-row font-sans overflow-hidden">
       
       {/* 1. SIDEBAR (NAVIGATION) */}
-      <aside className="w-72 border-r border-zinc-900 bg-zinc-950 flex flex-col h-screen fixed left-0 top-0 z-20 shadow-2xl shadow-black">
+      <aside className="w-full lg:w-72 border-r border-zinc-900 bg-zinc-950 flex flex-col lg:h-screen lg:fixed left-0 top-0 z-20 shadow-2xl shadow-black">
         <div className="p-8 border-b border-zinc-900">
           <div className="flex items-center gap-4">
              <div className="w-12 h-12 bg-[#ffff99] rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(255,255,153,0.25)] shrink-0">
@@ -332,8 +370,8 @@ function App() {
           </div>
         </div>
 
-        <nav className="flex-1 p-6 space-y-4">
-          <div className="px-2 mb-2 text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Select Work Level</div>
+        <nav className="flex-1 p-4 lg:p-6 grid grid-cols-2 gap-2 lg:block lg:space-y-4">
+          <div className="col-span-2 px-2 mb-2 text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Select Work Level</div>
           
           <button
             onClick={() => setWorkLevel('ad-set')}
@@ -366,7 +404,7 @@ function App() {
           </button>
         </nav>
 
-        <div className="p-6 border-t border-zinc-900 space-y-3 bg-zinc-950/50">
+        <div className="p-3 lg:p-6 border-t border-zinc-900 flex gap-2 lg:block lg:space-y-3 bg-zinc-950/50">
            <button 
              onClick={() => setIsLexiconOpen(true)}
              className="w-full flex items-center justify-center gap-2 text-zinc-500 hover:text-[#ffff99] text-xs font-bold uppercase tracking-wider transition-colors p-3 rounded-lg hover:bg-zinc-900 border border-transparent hover:border-zinc-800"
@@ -385,12 +423,22 @@ function App() {
       </aside>
 
       {/* 2. MAIN CONTENT AREA */}
-      <div className="ml-72 flex-1 flex flex-col h-screen overflow-hidden bg-black relative">
+      <div className="lg:ml-72 flex-1 min-w-0 flex flex-col lg:h-screen overflow-hidden bg-black relative">
         {/* Background Grid for texture */}
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] pointer-events-none"></div>
         
+        <div role="group" aria-label="Pod" className="flex flex-wrap gap-2 border-b border-zinc-900 bg-black/80 px-4 lg:px-8 py-3 z-10 shrink-0">
+          {PODS.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={pod === id} onClick={() => setPod(id)}
+              className={`rounded-md border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-[#ffff99] ${
+                pod === id ? 'border-[#ffff99]/40 bg-[#ffff99]/10 text-[#ffff99]' : 'border-zinc-800 text-zinc-400 hover:text-white'
+              }`}>
+              {label}
+            </button>
+          ))}
+        </div>
         {/* Top Bar: Tabs */}
-        <header className="h-20 border-b border-zinc-900 bg-black/80 backdrop-blur-md flex items-center justify-between px-8 z-10 shrink-0">
+        <header className="min-h-20 border-b border-zinc-900 bg-black/80 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 py-2 lg:py-0 px-4 lg:px-8 z-10 shrink-0">
            <div className="flex gap-1.5 bg-zinc-900/80 p-1.5 rounded-lg border border-zinc-800/50">
               <button
                 onClick={() => setMode('video')}
@@ -426,10 +474,23 @@ function App() {
            </div>
         </header>
 
-        <div className="flex flex-1 overflow-hidden relative z-0">
+        <div className="flex flex-col lg:flex-row flex-1 overflow-hidden relative z-0">
           
           {/* 3. SCROLLABLE FORM AREA */}
-          <main className="flex-1 overflow-y-auto p-10 pb-40 custom-scrollbar">
+          <main className="flex-1 min-w-0 lg:overflow-y-auto p-4 sm:p-8 lg:p-10 lg:pb-40 custom-scrollbar">
+             {isMen ? <MenForm
+               key={mode}
+               mode={mode}
+               level={workLevel}
+               data={menForm}
+               update={updateMenField}
+               options={{
+                 accounts: ACCOUNT_OPTIONS, trials: TRIAL_OPTIONS, tests: TEST_VAR_OPTIONS,
+                 ratios: RATIO_OPTIONS, products: PRODUCT_CODE_OPTIONS, variants: VARIANT_OPTIONS,
+                 hooks: HOOK_THEME_OPTIONS, visuals: currentVisualOptions, sounds: SOUND_OPTIONS,
+                 ages: VIDEO_AGE_OPTIONS, ethnicities: ETHNICITY_OPTIONS,
+               }}
+             /> :
              <div className="max-w-3xl mx-auto space-y-12">
                
                {/* --- SHARED PARENT DATA --- */}
@@ -606,11 +667,11 @@ function App() {
                   </div>
                )}
 
-             </div>
+             </div>}
           </main>
 
           {/* 4. RIGHT PANEL: OUTPUTS (Dynamic based on Work Level) */}
-          <aside className="w-80 bg-zinc-950 border-l border-zinc-900 p-8 flex flex-col shrink-0 shadow-2xl z-10">
+          <aside className="w-full lg:w-80 bg-zinc-950 border-l border-zinc-900 p-4 sm:p-8 flex flex-col shrink-0 shadow-2xl z-10">
              <div className="mb-10">
                <h2 className="text-[#ffff99] text-xs font-bold uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
                  <Sparkles size={14} /> Live Preview
@@ -688,7 +749,13 @@ function App() {
 
                          <div className="flex items-center gap-2 shrink-0">
                            <button
-                             onClick={() => navigator.clipboard.writeText(entry.value)}
+                             onClick={async () => {
+                               try {
+                                 await navigator.clipboard.writeText(entry.value);
+                               } catch {
+                                 window.alert('Could not copy. Select the saved name and copy it manually.');
+                               }
+                             }}
                              className="p-2 rounded-md border border-zinc-800 bg-black/20 hover:bg-[#ffff99] hover:text-black hover:border-[#ffff99] transition-all"
                              title="Copy"
                            >

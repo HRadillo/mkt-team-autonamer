@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X, ChevronDown } from 'lucide-react';
 
@@ -101,12 +101,14 @@ interface InputFieldProps {
 }
 
 export const InputField: React.FC<InputFieldProps> = ({ label, value, onChange, placeholder, className = '' }) => {
+  const id = useId();
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">
+      <label htmlFor={id} className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">
         {label}
       </label>
       <input
+        id={id}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -126,15 +128,16 @@ export const DataListField: React.FC<DataListFieldProps> = ({ label, value, onCh
     return [...options].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [options]);
 
-  const id = `datalist-${label.replace(/\s+/g, '-').toLowerCase()}`;
+  const id = useId();
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">
+      <label htmlFor={id} className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">
         {label}
       </label>
       <div className="relative">
         <input
-          list={id}
+          id={id}
+          list={`${id}-options`}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -145,7 +148,7 @@ export const DataListField: React.FC<DataListFieldProps> = ({ label, value, onCh
            <ChevronDown size={14} />
         </div>
       </div>
-      <datalist id={id}>
+      <datalist id={`${id}-options`}>
         {sortedOptions.map((opt) => (
           <option key={opt} value={opt} />
         ))}
@@ -171,6 +174,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({
   placeholder,
   className = ''
 }) => {
+  const id = useId();
   const sortedOptions = useMemo(() => {
     // IMPORTANT: copy before sort to avoid mutating caller arrays
     return [...options].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
@@ -190,6 +194,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({
   }, [sortedOptions, search]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const onDocMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
       const clickedAnchor = containerRef.current?.contains(target);
@@ -202,7 +207,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({
     };
     document.addEventListener('mousedown', onDocMouseDown);
     return () => document.removeEventListener('mousedown', onDocMouseDown);
-  }, []);
+  }, [isOpen]);
 
   const open = () => {
     setIsOpen(true);
@@ -222,12 +227,13 @@ export const SelectField: React.FC<SelectFieldProps> = ({
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">
+      <label htmlFor={id} className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">
         {label}
       </label>
 
       <div ref={containerRef} className="relative">
         <input
+          id={id}
           ref={inputRef}
           value={displayValue}
           onChange={(e) => {
@@ -260,7 +266,8 @@ export const SelectField: React.FC<SelectFieldProps> = ({
 
         <button
           type="button"
-          aria-label="Toggle dropdown"
+          aria-label={`Toggle ${label} options`}
+          aria-expanded={isOpen}
           onClick={() => {
             if (isOpen) {
               setIsOpen(false);
@@ -347,6 +354,7 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
   }, [sortedOptions, query]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const clickedAnchor = containerRef.current?.contains(target);
@@ -359,7 +367,7 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [isOpen]);
 
   const toggleOption = (option: string) => {
     let newValues;
@@ -405,9 +413,11 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
               </button>
             </span>
           ))}
-          <div className="ml-auto pointer-events-none text-zinc-500">
+          <button type="button" aria-label={`Toggle ${label} options`} aria-expanded={isOpen}
+            onClick={event => { event.stopPropagation(); setIsOpen(open => !open); }}
+            className="ml-auto text-zinc-500">
              <ChevronDown size={16} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-          </div>
+          </button>
         </div>
 
         <DropdownPortal isOpen={isOpen} anchorRef={containerRef}>
@@ -417,6 +427,7 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
           >
             <div className="p-2 border-b border-zinc-800 bg-zinc-950/90">
               <input
+                aria-label={`Filter ${label} options`}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Type to filter..."
@@ -427,17 +438,19 @@ export const MultiSelectField: React.FC<MultiSelectFieldProps> = ({ label, value
               {filteredOptions.map(opt => {
                 const isSelected = selectedValues.includes(opt);
                 return (
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
                     key={opt}
                     onClick={() => toggleOption(opt)}
                     className={`
-                      px-3 py-2 text-sm cursor-pointer flex items-center justify-between transition-colors
+                      w-full px-3 py-2 text-sm cursor-pointer flex items-center justify-between transition-colors
                       ${isSelected ? 'bg-zinc-900 text-[#ffff99]' : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'}
                     `}
                   >
                     <span className="font-medium">{opt}</span>
                     {isSelected && <Check size={14} className="text-[#ffff99]" />}
-                  </div>
+                  </button>
                 )
               })}
 
