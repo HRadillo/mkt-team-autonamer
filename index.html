@@ -9,6 +9,12 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+      :root {
+        --pod-accent: 255 255 153;
+      }
+      :root[data-pod="men"] {
+        --pod-accent: 125 190 255;
+      }
       body {
         background-color: #000000;
         font-family: 'Inter', sans-serif;

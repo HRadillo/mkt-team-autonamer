@@ -38,7 +38,7 @@ export function MenForm({ mode, level, data, update, options }: MenFormProps) {
     <div className="max-w-3xl mx-auto space-y-8">
       <h2 className="text-xl font-bold">Men Pod · {video ? 'Video' : 'Static'}</h2>
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-zinc-900/20 p-6 rounded-2xl border border-zinc-800">
-        <h3 className="sm:col-span-2 text-[#ffff99] text-xs font-bold uppercase tracking-widest">Campaign &amp; Concept</h3>
+        <h3 className="sm:col-span-2 text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-widest">Campaign &amp; Concept</h3>
         {select('account', 'Ad Account', options.accounts)}
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-zinc-400 tracking-wide uppercase">Campaign</span>
@@ -55,7 +55,7 @@ export function MenForm({ mode, level, data, update, options }: MenFormProps) {
       </section>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-zinc-900/20 p-6 rounded-2xl border border-zinc-800">
-        <h3 className="sm:col-span-2 text-[#ffff99] text-xs font-bold uppercase tracking-widest">{ad ? 'Ad Details' : 'Ad Set Details'}</h3>
+        <h3 className="sm:col-span-2 text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-widest">{ad ? 'Ad Details' : 'Ad Set Details'}</h3>
         {!ad && video && (
           <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-6">
             {field('seq', 'SEQ Code', 'SEQ1')}
@@ -88,7 +88,7 @@ export function MenForm({ mode, level, data, update, options }: MenFormProps) {
       </section>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-zinc-900/20 p-6 rounded-2xl border border-zinc-800">
-        <h3 className="sm:col-span-2 text-[#ffff99] text-xs font-bold uppercase tracking-widest">Tracking Base</h3>
+        <h3 className="sm:col-span-2 text-[rgb(var(--pod-accent))] text-xs font-bold uppercase tracking-widest">Tracking Base</h3>
         {select('productCode', 'Prod Code', options.products)}
         {field('projectCode', 'Base Project Code', video ? '001.01-0011' : 'S009.24-002')}
         {ad && <>
