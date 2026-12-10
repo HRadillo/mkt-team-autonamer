@@ -1,6 +1,9 @@
 import { AppMode, MenFormData, WorkLevel } from '../types';
 import { CheckboxField, DataListField, InputField, MultiSelectField, SelectField } from './InputField';
 
+const PAIN_POINT_OPTIONS = ['ENHANCE', 'PERF-ANX'];
+const EXECUTION_OPTIONS = ['ANIM-NARR', 'CALLOUT'];
+
 interface MenFormProps {
   mode: AppMode;
   level: WorkLevel;
@@ -45,14 +48,21 @@ export function MenForm({ mode, level, data, update, options }: MenFormProps) {
         {field('conceptId', 'Test #', video ? '1.001' : '1.006')}
         {field('assetId', ad && !video ? 'Ad Set Concept Code' : 'Concept Code', video ? 'vid001.01' : 'statS009')}
         {ad && !video && field('adAssetId', 'Ad Concept Code (optional)', 'statS001')}
-        {field('painPoint', 'Pain Point', video ? 'PERF-ANX' : 'ENHANCE')}
-        {field('execution', 'Execution', video ? 'ANIM-NARR' : 'CALLOUT')}
+        {select('painPoint', 'Pain Point', PAIN_POINT_OPTIONS)}
+        {select('execution', 'Execution', EXECUTION_OPTIONS)}
         {field('shortConceptDesc', 'Concept Desc', 'short-description')}
-        {video && field('seq', 'Sequence', 'SEQ1')}
+        {video && ad && field('seq', 'SEQ Code', 'SEQ1')}
       </section>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-zinc-900/20 p-6 rounded-2xl border border-zinc-800">
         <h3 className="sm:col-span-2 text-[#ffff99] text-xs font-bold uppercase tracking-widest">{ad ? 'Ad Details' : 'Ad Set Details'}</h3>
+        {!ad && video && (
+          <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {field('seq', 'SEQ Code', 'SEQ1')}
+            {field('title', 'Title Code', 'T1')}
+            {field('adSetIntro', 'Intro Code', 'V1')}
+          </div>
+        )}
         {!ad && <DataListField label="Test Variable" value={data.testVariable} onChange={value => update('testVariable', value)} options={options.tests} placeholder={video ? 'test-intro' : 'test-intro-title'} />}
         {ad && <>
           {!video && field('title', 'Title Code', 'T1')}

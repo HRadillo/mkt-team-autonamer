@@ -46,6 +46,15 @@ test('Men Pod Static Ad Set matches the provided example', () => {
     'BM1_ASC-US_BUY_1.006_statS009_ENHANCE_CALLOUT_5-in-1_test-intro-title_4x5_ASC_S009.24-002');
 });
 
+test('Men Pod Video Ad Set includes fixed codes independently of the Ad intro', () => {
+  const data = { ...video, seq: '', title: 'T1', adSetIntro: 'V1', intro: 'V3', testVariable: 'test-seq' };
+  const { adSet, adLevel } = generateMenOutputs(data, 'video');
+  assert.match(adSet, /_T1_V1_test-seq_/);
+  assert.match(adLevel, /_V3_S-/);
+  assert.equal(generateMenOutputs({ ...data, intro: 'V4' }, 'video').adSet, adSet);
+  assert.match(generateMenOutputs({ ...video, title: 'T1', adSetIntro: 'V1' }, 'video').adSet, /_SEQ1_T1_V1_test-intro_/);
+});
+
 for (const [title, intro, hookDesc, visualObject, variant, expected] of [
   ['T1', 'V4', '3in1', 'pack-shot', 'd', 'BM1_ASC-US_BUY_1.006_statS001_ENHANCE_CALLOUT_5-in-1_T1_V4_T-3in1_V-pack-shot_4x5_ASC_S009.24-002d_hxpx_lp1'],
   ['T2', 'V3', '5in1', 'pack-shot', 'c', 'BM1_ASC-US_BUY_1.006_statS001_ENHANCE_CALLOUT_5-in-1_T2_V3_T-5in1_V-pack-shot_4x5_ASC_S009.24-002c_hxpx_lp1'],

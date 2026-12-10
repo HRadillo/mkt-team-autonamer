@@ -69,6 +69,7 @@ export interface GeneratedOutputs {
 }
 
 export interface MenFormData extends FormData {
+  adSetIntro: string;
   painPoint: string;
   execution: string;
   adAssetId: string;
